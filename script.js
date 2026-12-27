@@ -4,9 +4,8 @@ const THREE_CDN =
 
 function startPlanet() {
   const container = document.querySelector(".hero-visual");
-  if (!container || !window.THREE) return;
 
-  // Prevent duplicate canvas
+  if (!container || !window.THREE) return;
   if (container.querySelector(".planet-canvas")) return;
 
   const scene = new THREE.Scene();
@@ -17,6 +16,7 @@ function startPlanet() {
     0.1,
     100
   );
+
   camera.position.z = 6;
 
   const renderer = new THREE.WebGLRenderer({
@@ -30,8 +30,7 @@ function startPlanet() {
 
   Object.assign(renderer.domElement.style, {
     position: "absolute",
-    top: "0",
-    left: "0",
+    inset: "0",
     width: "100%",
     height: "100%",
     zIndex: "1",
@@ -46,7 +45,7 @@ function startPlanet() {
     new THREE.SphereGeometry(1.55, 64, 64),
     new THREE.MeshPhongMaterial({
       color: 0x176bff,
-      shininess: 35,
+      shininess: 40,
       specular: 0x7777ff
     })
   );
@@ -66,13 +65,11 @@ function startPlanet() {
 
   scene.add(atmosphere);
 
-  // Planet ring
+  // Rings
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(2.25, 0.025, 8, 160),
     new THREE.MeshBasicMaterial({
-      color: 0x00d9ff,
-      transparent: true,
-      opacity: 0.85
+      color: 0x00d9ff
     })
   );
 
@@ -80,13 +77,10 @@ function startPlanet() {
   ring.rotation.y = 0.25;
   scene.add(ring);
 
-  // Second ring
   const ring2 = new THREE.Mesh(
     new THREE.TorusGeometry(2.55, 0.012, 8, 160),
     new THREE.MeshBasicMaterial({
-      color: 0x9b5cff,
-      transparent: true,
-      opacity: 0.65
+      color: 0x9b5cff
     })
   );
 
@@ -94,7 +88,7 @@ function startPlanet() {
   ring2.rotation.y = -0.4;
   scene.add(ring2);
 
-  // Lights
+  // Lighting
   scene.add(new THREE.AmbientLight(0xffffff, 0.65));
 
   const light = new THREE.PointLight(0x66aaff, 2.5);
@@ -106,7 +100,6 @@ function startPlanet() {
   scene.add(purpleLight);
 
   // Stars
-  const starGeometry = new THREE.BufferGeometry();
   const starPositions = [];
 
   for (let i = 0; i < 1000; i++) {
@@ -117,6 +110,8 @@ function startPlanet() {
     );
   }
 
+  const starGeometry = new THREE.BufferGeometry();
+
   starGeometry.setAttribute(
     "position",
     new THREE.Float32BufferAttribute(starPositions, 3)
@@ -126,39 +121,44 @@ function startPlanet() {
     starGeometry,
     new THREE.PointsMaterial({
       color: 0x9ccaff,
-      size: 0.025,
-      transparent: true,
-      opacity: 0.8
+      size: 0.025
     })
   );
 
   scene.add(stars);
 
-  // Keep profile photo above the planet
+  // Keep photo above planet
   const photo = container.querySelector(".profile-photo");
+
   if (photo) {
     photo.style.position = "relative";
     photo.style.zIndex = "3";
   }
 
-  // Animation
+  // Animation using elapsed time
+  const clock = new THREE.Clock();
+
   function animate() {
     requestAnimationFrame(animate);
 
-    planet.rotation.y += 0.003;
-    planet.rotation.x += 0.0008;
+    const elapsed = clock.getElapsedTime();
 
-    ring.rotation.z += 0.0015;
-    ring2.rotation.z -= 0.001;
+    planet.rotation.y = elapsed * 0.35;
+    planet.rotation.x = elapsed * 0.08;
 
-    stars.rotation.y += 0.0002;
+    atmosphere.rotation.y = elapsed * 0.35;
+
+    ring.rotation.z = elapsed * 0.12;
+    ring2.rotation.z = -elapsed * 0.08;
+
+    stars.rotation.y = elapsed * 0.015;
 
     renderer.render(scene, camera);
   }
 
   animate();
 
-  // Responsive
+  // Resize
   window.addEventListener("resize", () => {
     const width = container.clientWidth;
     const height = container.clientHeight;
@@ -171,14 +171,15 @@ function startPlanet() {
   });
 }
 
-// Load Three.js
-const threeScript = document.createElement("script");
-threeScript.src = THREE_CDN;
+// Load Three.js only once
+if (!window.THREE) {
+  const script = document.createElement("script");
 
-threeScript.onload = startPlanet;
+  script.src = THREE_CDN;
+  script.onload = startPlanet;
+  script.onerror = () => console.error("Three.js loading failed.");
 
-threeScript.onerror = () => {
-  console.error("Three.js could not be loaded.");
-};
-
-document.head.appendChild(threeScript);
+  document.head.appendChild(script);
+} else {
+  startPlanet();
+}
