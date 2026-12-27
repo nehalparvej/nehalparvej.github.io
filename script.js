@@ -2,21 +2,22 @@
 (function () {
     function startPlanet() {
         const container = document.querySelector(".hero-visual");
-
         if (!container || !window.THREE) return;
+
+        const THREE = window.THREE;
 
         const oldCanvas = container.querySelector(".planet-canvas");
         if (oldCanvas) oldCanvas.remove();
 
-        const THREE = window.THREE;
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+
+        if (!width || !height) return;
 
         const scene = new THREE.Scene();
 
         const camera = new THREE.PerspectiveCamera(
-            45,
-            container.clientWidth / container.clientHeight,
-            0.1,
-            100
+            45, width / height, 0.1, 100
         );
         camera.position.z = 7;
 
@@ -26,14 +27,16 @@
         });
 
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setSize(width, height);
+
         renderer.domElement.className = "planet-canvas";
         renderer.domElement.style.cssText =
             "position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;";
 
+        container.style.position = "relative";
+        container.style.overflow = "visible";
         container.prepend(renderer.domElement);
 
-        // Earth group
         const earthGroup = new THREE.Group();
         scene.add(earthGroup);
 
@@ -44,10 +47,14 @@
 
         const ctx = canvas.getContext("2d");
 
-        ctx.fillStyle = "#0877c9";
+        const ocean = ctx.createLinearGradient(0, 0, 0, 512);
+        ocean.addColorStop(0, "#06336c");
+        ocean.addColorStop(0.5, "#0877c9");
+        ocean.addColorStop(1, "#041b42");
+
+        ctx.fillStyle = ocean;
         ctx.fillRect(0, 0, 1024, 512);
 
-        // Continents
         ctx.fillStyle = "#55bd72";
 
         function land(points) {
@@ -68,7 +75,6 @@
         land([[760,260],[820,270],[850,330],[810,380],[770,340]]);
         land([[900,390],[950,400],[940,440],[900,430]]);
 
-        // Texture grid
         ctx.strokeStyle = "rgba(255,255,255,0.12)";
         ctx.lineWidth = 1;
 
@@ -87,56 +93,50 @@
         }
 
         const texture = new THREE.CanvasTexture(canvas);
-        texture.colorSpace = THREE.SRGBColorSpace;
 
         const earth = new THREE.Mesh(
             new THREE.SphereGeometry(1.8, 96, 96),
             new THREE.MeshPhongMaterial({
                 map: texture,
-                shininess: 25
+                shininess: 30
             })
         );
 
         earthGroup.add(earth);
 
-        // Atmosphere
         const atmosphere = new THREE.Mesh(
-            new THREE.SphereGeometry(1.9, 64, 64),
+            new THREE.SphereGeometry(1.92, 64, 64),
             new THREE.MeshBasicMaterial({
                 color: 0x36bfff,
                 transparent: true,
-                opacity: 0.12,
+                opacity: 0.15,
                 side: THREE.BackSide
             })
         );
 
         earthGroup.add(atmosphere);
 
-        // Lighting
         scene.add(new THREE.AmbientLight(0xffffff, 1.2));
 
         const sun = new THREE.DirectionalLight(0xffffff, 2);
         sun.position.set(5, 3, 5);
         scene.add(sun);
 
-        // Neon orbit rings
-        const ringMaterial = new THREE.MeshBasicMaterial({
-            color: 0x27dfff,
-            transparent: true,
-            opacity: 0.7
-        });
-
         const ring1 = new THREE.Mesh(
-            new THREE.TorusGeometry(2.25, 0.012, 8, 160),
-            ringMaterial
+            new THREE.TorusGeometry(2.25, 0.015, 8, 160),
+            new THREE.MeshBasicMaterial({
+                color: 0x27dfff,
+                transparent: true,
+                opacity: 0.8
+            })
         );
 
         const ring2 = new THREE.Mesh(
-            new THREE.TorusGeometry(2.5, 0.009, 8, 160),
+            new THREE.TorusGeometry(2.5, 0.012, 8, 160),
             new THREE.MeshBasicMaterial({
                 color: 0xa56bff,
                 transparent: true,
-                opacity: 0.6
+                opacity: 0.7
             })
         );
 
@@ -144,25 +144,53 @@
         ring2.rotation.x = 0.8;
         ring2.rotation.y = 0.5;
 
-        scene.add(ring1, ring2);
+        earthGroup.add(ring1, ring2);
 
-        // Animation
+        // Stars
+        const positions = [];
+
+        for (let i = 0; i < 700; i++) {
+            positions.push(
+                (Math.random() - 0.5) * 12,
+                (Math.random() - 0.5) * 12,
+                (Math.random() - 0.5) * 6
+            );
+        }
+
+        const starGeometry = new THREE.BufferGeometry();
+        starGeometry.setAttribute(
+            "position",
+            new THREE.Float32BufferAttribute(positions, 3)
+        );
+
+        const stars = new THREE.Points(
+            starGeometry,
+            new THREE.PointsMaterial({
+                color: 0xffffff,
+                size: 0.025
+            })
+        );
+
+        scene.add(stars);
+
         function animate() {
             requestAnimationFrame(animate);
 
-            earth.rotation.y += 0.008;
-            ring1.rotation.z += 0.0015;
-            ring2.rotation.z -= 0.001;
+            earth.rotation.y += 0.003;
+            ring1.rotation.z += 0.001;
+            ring2.rotation.z -= 0.0007;
+            stars.rotation.y += 0.0002;
 
             renderer.render(scene, camera);
         }
 
         animate();
 
-        // Resize
         window.addEventListener("resize", function () {
             const w = container.clientWidth;
             const h = container.clientHeight;
+
+            if (!w || !h) return;
 
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
@@ -177,12 +205,11 @@
         }
 
         const script = document.createElement("script");
-        script.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js";
+        script.src =
+            "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js";
 
         script.onload = startPlanet;
-        script.onerror = function () {
-            console.error("Three.js failed to load.");
-        };
+        script.onerror = () => console.error("Three.js failed to load.");
 
         document.head.appendChild(script);
     }
