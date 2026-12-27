@@ -1,56 +1,76 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Parvej Molla | Premium Portfolio</title>
-
+<title>Parvej Molla | Software Engineer Portfolio</title>
 <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <nav>
-    <a class="logo" href="#">PM.</a>
-
-    <div>
+    <a class="logo" href="#">PM<span>.</span></a>
+    <div class="nav-links">
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
         <a href="#contact">Contact</a>
     </div>
 </nav>
 
+<!-- HERO SECTION -->
 <header class="hero">
 
-    <p class="tag">SOFTWARE ENGINEERING STUDENT · BANGLADESH</p>
+    <div class="hero-content">
 
-    <!-- PROFILE PHOTO -->
-    <div class="profile-container">
-        <img
-            src="profile.jpg.jpeg"
-            alt="Parvej Molla"
-            class="profile-photo"
-        >
+        <p class="tag">SOFTWARE ENGINEERING STUDENT · BANGLADESH</p>
+
+        <h1>Hi, I'm <br>
+            <span>Parvej Molla</span>
+        </h1>
+
+        <h2>Building Ideas Into Digital Experiences.</h2>
+
+        <p class="intro">
+            Software Engineering student at Daffodil International University.
+            Passionate about Software Development, Artificial Intelligence,
+            Innovation and Technology.
+        </p>
+
+        <div class="hero-buttons">
+            <a class="btn" href="#projects">Explore My Work</a>
+            <a class="btn-outline" href="#contact">Contact Me</a>
+        </div>
+
+        <p class="location">📍 Bangladesh</p>
+
     </div>
 
-    <h1>Hi, I'm <span>Parvej Molla</span></h1>
+    <div class="hero-visual">
 
-    <h2>Building Ideas Into Digital Experiences.</h2>
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
 
-    <p>
-        Software Engineering student at Daffodil International University.
-        Passionate about Software Development, Artificial Intelligence,
-        Innovation and Technology.
-    </p>
+        <div class="profile-container">
+            <img
+                src="profile.jpg.jpeg"
+                alt="Parvej Molla"
+                class="profile-photo">
+        </div>
 
-    <a class="btn" href="#projects">Explore My Work</a>
+        <div class="floating-label">
+            <span>✦</span> Software Engineering
+        </div>
+
+    </div>
 
 </header>
 
+<!-- ABOUT -->
 <section id="about">
 
     <p class="tag">01 / ABOUT ME</p>
@@ -63,17 +83,20 @@
         and solving real-world problems through software.
     </p>
 
-    <p><strong>University:</strong> Daffodil International University</p>
-
-    <p><strong>Department:</strong> Software Engineering</p>
-
-    <p><strong>Location:</strong> Bangladesh</p>
+    <div class="info-card">
+        <p><strong>University:</strong> Daffodil International University</p>
+        <p><strong>Department:</strong> Software Engineering</p>
+        <p><strong>Location:</strong> Bangladesh</p>
+    </div>
 
 </section>
 
+<!-- PROJECTS -->
 <section id="projects">
 
     <p class="tag">02 / PROJECTS & ACHIEVEMENTS</p>
+
+    <h2>My Journey & Achievements</h2>
 
     <div class="card">
         <h3>NASA Space Apps Challenge 2026</h3>
@@ -85,9 +108,7 @@
 
     <div class="card">
         <h3>AI BuildFest 2026</h3>
-        <p>
-            Independent AI Project / Event.
-        </p>
+        <p>Independent AI Project / Event.</p>
     </div>
 
     <div class="card">
@@ -96,13 +117,13 @@
             A software project for patient information,
             doctor management and appointment systems.
         </p>
-
         <a href="https://github.com/nehalparvej/Hospital-Management-System"
-           target="_blank">View Project</a>
+           target="_blank">View Project ↗</a>
     </div>
 
 </section>
 
+<!-- CONTACT -->
 <section id="contact">
 
     <p class="tag">03 / CONTACT</p>
@@ -112,7 +133,7 @@
     <p>Email: nehalparvej302@gmail.com</p>
 
     <a href="https://github.com/nehalparvej" target="_blank">
-        GitHub Profile
+        GitHub Profile ↗
     </a>
 
 </section>
@@ -123,4 +144,3 @@
 
 </body>
 </html>
-
