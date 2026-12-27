@@ -1,222 +1,224 @@
 
-(function () {
-    function startPlanet() {
-        const container = document.querySelector(".hero-visual");
-        if (!container || !window.THREE) return;
+const THREE_CDN = "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js";
 
-        const THREE = window.THREE;
+function startPlanet() {
+  const container = document.querySelector(".hero-visual");
+  if (!container || !window.THREE) return;
+  if (container.querySelector(".planet-canvas")) return;
 
-        const oldCanvas = container.querySelector(".planet-canvas");
-        if (oldCanvas) oldCanvas.remove();
+  const w = container.clientWidth;
+  const h = container.clientHeight;
+  if (!w || !h) return;
 
-        const width = container.clientWidth;
-        const height = container.clientHeight;
+  const scene = new THREE.Scene();
 
-        if (!width || !height) return;
+  const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+  camera.position.z = 6.5;
 
-        const scene = new THREE.Scene();
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(w, h);
+  renderer.domElement.className = "planet-canvas";
 
-        const camera = new THREE.PerspectiveCamera(
-            45, width / height, 0.1, 100
-        );
-        camera.position.z = 7;
+  Object.assign(renderer.domElement.style, {
+    position: "absolute",
+    inset: "0",
+    width: "100%",
+    height: "100%",
+    zIndex: "1",
+    pointerEvents: "none"
+  });
 
-        const renderer = new THREE.WebGLRenderer({
-            alpha: true,
-            antialias: true
-        });
+  container.style.position = "relative";
+  container.prepend(renderer.domElement);
 
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setSize(width, height);
+  // Earth surface texture
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
 
-        renderer.domElement.className = "planet-canvas";
-        renderer.domElement.style.cssText =
-            "position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;";
+  const ocean = ctx.createLinearGradient(0, 0, 0, 512);
+  ocean.addColorStop(0, "#06346c");
+  ocean.addColorStop(0.5, "#087bc9");
+  ocean.addColorStop(1, "#041d50");
+  ctx.fillStyle = ocean;
+  ctx.fillRect(0, 0, 1024, 512);
 
-        container.style.position = "relative";
-        container.style.overflow = "visible";
-        container.prepend(renderer.domElement);
+  // Recognizable continent-like land shapes
+  const landShapes = [
+    [[90,85],[145,55],[205,70],[235,115],[205,155],[175,180],[155,225],[125,205],[105,155]],
+    [[205,225],[250,240],[270,290],[240,365],[215,410],[185,355],[175,295]],
+    [[390,75],[440,55],[500,75],[535,115],[505,150],[465,160],[430,130]],
+    [[425,180],[475,165],[520,205],[515,270],[480,340],[450,315],[425,255]],
+    [[590,65],[650,50],[710,75],[755,105],[735,145],[680,155],[640,125],[605,145],[570,110]],
+    [[690,185],[735,175],[780,215],[765,275],[725,320],[685,270]],
+    [[830,105],[890,85],[945,115],[925,160],[875,180],[840,145]]
+  ];
 
-        const earthGroup = new THREE.Group();
-        scene.add(earthGroup);
+  landShapes.forEach(points => {
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    points.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+    ctx.closePath();
 
-        // Earth texture
-        const canvas = document.createElement("canvas");
-        canvas.width = 1024;
-        canvas.height = 512;
+    const green = ctx.createLinearGradient(0, 40, 0, 420);
+    green.addColorStop(0, "#b5ed82");
+    green.addColorStop(1, "#267642");
 
-        const ctx = canvas.getContext("2d");
+    ctx.fillStyle = green;
+    ctx.fill();
+    ctx.strokeStyle = "#d0f5a0";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  });
 
-        const ocean = ctx.createLinearGradient(0, 0, 0, 512);
-        ocean.addColorStop(0, "#06336c");
-        ocean.addColorStop(0.5, "#0877c9");
-        ocean.addColorStop(1, "#041b42");
+  // Latitude and longitude
+  ctx.strokeStyle = "rgba(150,220,255,0.28)";
+  ctx.lineWidth = 2;
 
-        ctx.fillStyle = ocean;
-        ctx.fillRect(0, 0, 1024, 512);
+  for (let x = 0; x <= 1024; x += 85) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 512);
+    ctx.stroke();
+  }
 
-        ctx.fillStyle = "#55bd72";
+  for (let y = 0; y <= 512; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(1024, y);
+    ctx.stroke();
+  }
 
-        function land(points) {
-            ctx.beginPath();
-            points.forEach((p, i) => {
-                if (i === 0) ctx.moveTo(p[0], p[1]);
-                else ctx.lineTo(p[0], p[1]);
-            });
-            ctx.closePath();
-            ctx.fill();
-        }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.encoding = THREE.sRGBEncoding;
 
-        land([[100,130],[150,80],[220,90],[260,140],[230,190],[190,220],[170,290],[130,250],[110,190]]);
-        land([[230,280],[280,300],[300,370],[270,450],[230,400],[210,330]]);
-        land([[440,100],[500,70],[570,100],[600,160],[550,190],[500,170],[460,220],[420,160]]);
-        land([[490,220],[550,210],[600,260],[580,340],[540,420],[500,370],[470,290]]);
-        land([[650,100],[730,80],[810,130],[850,190],[800,220],[740,190],[690,160]]);
-        land([[760,260],[820,270],[850,330],[810,380],[770,340]]);
-        land([[900,390],[950,400],[940,440],[900,430]]);
+  // Rotating Earth group
+  const earthGroup = new THREE.Group();
+  scene.add(earthGroup);
 
-        ctx.strokeStyle = "rgba(255,255,255,0.12)";
-        ctx.lineWidth = 1;
+  const earth = new THREE.Mesh(
+    new THREE.SphereGeometry(1.75, 96, 96),
+    new THREE.MeshPhongMaterial({
+      map: texture,
+      shininess: 40,
+      specular: 0x88bbff
+    })
+  );
 
-        for (let x = 0; x <= 1024; x += 64) {
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, 512);
-            ctx.stroke();
-        }
+  earthGroup.add(earth);
 
-        for (let y = 0; y <= 512; y += 64) {
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(1024, y);
-            ctx.stroke();
-        }
+  // Atmosphere
+  const atmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(1.83, 64, 64),
+    new THREE.MeshBasicMaterial({
+      color: 0x259cff,
+      transparent: true,
+      opacity: 0.18,
+      side: THREE.BackSide
+    })
+  );
+  earthGroup.add(atmosphere);
 
-        const texture = new THREE.CanvasTexture(canvas);
+  // Neon rings
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(2.25, 0.025, 8, 160),
+    new THREE.MeshBasicMaterial({ color: 0x00eaff })
+  );
+  ring.rotation.x = 1.15;
+  scene.add(ring);
 
-        const earth = new THREE.Mesh(
-            new THREE.SphereGeometry(1.8, 96, 96),
-            new THREE.MeshPhongMaterial({
-                map: texture,
-                shininess: 30
-            })
-        );
+  const ring2 = new THREE.Mesh(
+    new THREE.TorusGeometry(2.55, 0.018, 8, 160),
+    new THREE.MeshBasicMaterial({ color: 0xa56bff })
+  );
+  ring2.rotation.x = 1.3;
+  scene.add(ring2);
 
-        earthGroup.add(earth);
+  // Lights
+  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
 
-        const atmosphere = new THREE.Mesh(
-            new THREE.SphereGeometry(1.92, 64, 64),
-            new THREE.MeshBasicMaterial({
-                color: 0x36bfff,
-                transparent: true,
-                opacity: 0.15,
-                side: THREE.BackSide
-            })
-        );
+  const light = new THREE.PointLight(0xffffff, 2.5);
+  light.position.set(4, 3, 5);
+  scene.add(light);
 
-        earthGroup.add(atmosphere);
+  // Stars
+  const starPositions = [];
+  for (let i = 0; i < 1000; i++) {
+    starPositions.push(
+      (Math.random() - 0.5) * 18,
+      (Math.random() - 0.5) * 12,
+      (Math.random() - 0.5) * 8
+    );
+  }
 
-        scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+  const starGeometry = new THREE.BufferGeometry();
+  starGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(starPositions, 3)
+  );
 
-        const sun = new THREE.DirectionalLight(0xffffff, 2);
-        sun.position.set(5, 3, 5);
-        scene.add(sun);
+  const stars = new THREE.Points(
+    starGeometry,
+    new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.025
+    })
+  );
+  scene.add(stars);
 
-        const ring1 = new THREE.Mesh(
-            new THREE.TorusGeometry(2.25, 0.015, 8, 160),
-            new THREE.MeshBasicMaterial({
-                color: 0x27dfff,
-                transparent: true,
-                opacity: 0.8
-            })
-        );
+  // Keep profile photo in front
+  const profile = container.querySelector(".profile-container");
+  if (profile) {
+    profile.style.position = "relative";
+    profile.style.zIndex = "3";
+  }
 
-        const ring2 = new THREE.Mesh(
-            new THREE.TorusGeometry(2.5, 0.012, 8, 160),
-            new THREE.MeshBasicMaterial({
-                color: 0xa56bff,
-                transparent: true,
-                opacity: 0.7
-            })
-        );
+  // Animation
+  const clock = new THREE.Clock();
 
-        ring1.rotation.x = 1.1;
-        ring2.rotation.x = 0.8;
-        ring2.rotation.y = 0.5;
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
 
-        earthGroup.add(ring1, ring2);
+    earthGroup.rotation.y = t * 0.75;
+    earthGroup.rotation.x = 0.12;
 
-        // Stars
-        const positions = [];
+    ring.rotation.z = t * 0.20;
+    ring2.rotation.z = -t * 0.15;
+    stars.rotation.y = t * 0.02;
 
-        for (let i = 0; i < 700; i++) {
-            positions.push(
-                (Math.random() - 0.5) * 12,
-                (Math.random() - 0.5) * 12,
-                (Math.random() - 0.5) * 6
-            );
-        }
+    renderer.render(scene, camera);
+  }
 
-        const starGeometry = new THREE.BufferGeometry();
-        starGeometry.setAttribute(
-            "position",
-            new THREE.Float32BufferAttribute(positions, 3)
-        );
+  animate();
 
-        const stars = new THREE.Points(
-            starGeometry,
-            new THREE.PointsMaterial({
-                color: 0xffffff,
-                size: 0.025
-            })
-        );
+  window.addEventListener("resize", () => {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (!width || !height) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  });
+}
 
-        scene.add(stars);
+function loadPlanet() {
+  if (window.THREE) {
+    startPlanet();
+    return;
+  }
 
-        function animate() {
-            requestAnimationFrame(animate);
+  const script = document.createElement("script");
+  script.src = THREE_CDN;
+  script.onload = startPlanet;
+  script.onerror = () => console.error("Three.js loading failed");
+  document.head.appendChild(script);
+}
 
-            earth.rotation.y += 0.003;
-            ring1.rotation.z += 0.001;
-            ring2.rotation.z -= 0.0007;
-            stars.rotation.y += 0.0002;
-
-            renderer.render(scene, camera);
-        }
-
-        animate();
-
-        window.addEventListener("resize", function () {
-            const w = container.clientWidth;
-            const h = container.clientHeight;
-
-            if (!w || !h) return;
-
-            camera.aspect = w / h;
-            camera.updateProjectionMatrix();
-            renderer.setSize(w, h);
-        });
-    }
-
-    function loadThree() {
-        if (window.THREE) {
-            startPlanet();
-            return;
-        }
-
-        const script = document.createElement("script");
-        script.src =
-            "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js";
-
-        script.onload = startPlanet;
-        script.onerror = () => console.error("Three.js failed to load.");
-
-        document.head.appendChild(script);
-    }
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", loadThree);
-    } else {
-        loadThree();
-    }
-})();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", loadPlanet);
+} else {
+  loadPlanet();
+}
