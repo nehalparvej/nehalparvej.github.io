@@ -1,0 +1,147 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #080d1a;
+  color: #f5f7ff;
+  font-family: Arial, sans-serif;
+  line-height: 1.7;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 8%;
+  background: #0c1425;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: bold;
+  color: #64e5ff;
+  text-decoration: none;
+}
+
+nav div a {
+  color: white;
+  text-decoration: none;
+  margin-left: 25px;
+}
+
+.hero {
+  min-height: 75vh;
+  padding: 120px 10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: radial-gradient(circle at top right, #173d66, #080d1a 60%);
+}
+
+.tag {
+  color: #64e5ff;
+  letter-spacing: 2px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 7vw, 70px);
+  margin-bottom: 10px;
+}
+
+.hero h1 span {
+  color: #64e5ff;
+}
+
+.hero h2 {
+  font-size: 27px;
+  margin-bottom: 15px;
+}
+
+.hero p:not(.tag) {
+  max-width: 650px;
+  color: #b8c5d9;
+  margin-bottom: 25px;
+}
+
+.btn {
+  width: fit-content;
+  background: #64e5ff;
+  color: #08111f;
+  padding: 12px 25px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+section {
+  padding: 75px 10%;
+}
+
+section h2 {
+  font-size: 32px;
+  margin-bottom: 20px;
+}
+
+section p {
+  color: #b8c5d9;
+}
+
+.card {
+  background: #111d32;
+  border: 1px solid #263c59;
+  padding: 25px;
+  border-radius: 15px;
+  margin: 18px 0;
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  border-color: #64e5ff;
+}
+
+.card h3 {
+  color: #64e5ff;
+  margin-bottom: 8px;
+}
+
+.card h4 {
+  color: #ffffff;
+}
+
+.card a, #contact a {
+  color: #64e5ff;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #8999b2;
+  background: #0c1425;
+}
+
+@media (max-width: 600px) {
+  nav {
+    padding: 18px 5%;
+  }
+
+  nav div a {
+    margin-left: 10px;
+    font-size: 13px;
+  }
+
+  .hero {
+    padding: 90px 7%;
+  }
+
+  section {
+    padding: 55px 7%;
+  }
+}
