@@ -145,3 +145,110 @@ footer {
     padding: 55px 7%;
   }
 }
+
+/* PREMIUM 3D PORTFOLIO UPGRADE */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 85vh;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  right: 12%;
+  top: 20%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 25%,
+    #ffffff,
+    #64e5ff 12%,
+    #2475d8 40%,
+    #101a45 75%
+  );
+  box-shadow:
+    0 0 50px #249dff,
+    0 0 100px #1674d8,
+    inset -25px -25px 50px #080d1a;
+  animation: float3d 6s ease-in-out infinite;
+  z-index: -1;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  right: 9%;
+  top: 16%;
+  border: 1px solid #64e5ff55;
+  border-radius: 50%;
+  transform: rotateX(65deg);
+  animation: orbit 12s linear infinite;
+  z-index: -1;
+}
+
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes float3d {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-25px) rotate(8deg);
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotateX(65deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(65deg) rotateZ(360deg);
+  }
+}
+
+.card {
+  transform-style: preserve-3d;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.card:hover {
+  transform: translateY(-10px) rotateX(3deg);
+  box-shadow: 0 15px 35px #168bff30;
+}
+
+.btn {
+  transition: 0.3s ease;
+  box-shadow: 0 0 15px #64e5ff40;
+}
+
+.btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 30px #64e5ff90;
+}
+
+@media (max-width: 700px) {
+  .hero::before {
+    width: 160px;
+    height: 160px;
+    right: 8%;
+    top: 5%;
+    opacity: 0.45;
+  }
+
+  .hero::after {
+    width: 200px;
+    height: 200px;
+    right: 3%;
+    top: 1%;
+  }
+}
+
